@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Pemilihan OSIS</title>
+  <style>
+    body { font-family: sans-serif; background: #f1f1f1; margin: 0; }
+    .container {
+      background: #fff;
+      max-width: 410px; margin: 40px auto; border-radius: 10px;
+      box-shadow: 0 7px 18px #0001;
+      padding: 28px 25px 28px 25px;
+    }
+    h1, h2, h3 { text-align: center; }
+    .candidates { display: flex; flex-direction: column; gap: 12px; align-items: center;}
+    button {
+      padding: 10px 40px; font-size: 1.1em; border-radius: 8px; border: 1px solid #888;
+      background: #44c767; color: #fff; transition: 0.3s; cursor: pointer; box-shadow: 0 2px 10px #0002;
+    }
+    button:disabled { background: #bbb; color:#444; cursor: not-allowed; border:none; box-shadow: none;}
+    .thanks { text-align: center; color: green; margin-top: 20px;}
+    table { width: 100%; border-collapse: collapse; font-size: 1.13em; margin-top: 30px;}
+    td, th { padding: 9px 6px; border-bottom: 1px solid #eee;}
+    th { text-align: left; background: #f4f4f4;}
+    tr:last-child td { border-bottom: none;}
+    .footer { margin-top: 30px; font-size: 0.94em; color: #888; text-align: center;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Pemilihan OSIS</h1>
+    <h3>Pilih Kandidat:</h3>
+    <div class="candidates" id="vote-buttons"></div>
+    <div id="thanks" class="thanks" style="display:none;">Terima kasih, suara Anda sudah tercatat!</div>
+    <h3>Hasil Sementara:</h3>
+    <table>
+      <thead>
+        <tr><th>Kandidat</th><th style="text-align:right">Suara</th></tr>
+      </thead>
+      <tbody id="results"></tbody>
+    </table>
+    <div class="footer">* Suara & hasil hanya demo, tersimpan di browser.</div>
+  </div>
+  <script>
+    // Data kandidat
+    const candidates = [
+      { name: "Fabregas", key: "fabregas" },
+      { name: "Rafa", key: "rafa" },
+      { name: "Robot", key: "robot" }
+    ];
+    // Ambil suara dari localStorage, jika belum ada default 0
+    function getVotes() {
+      let data = localStorage.getItem("votes_osispil");
+      if (data) {
+        try {
+          data = JSON.parse(data);
+          return Object.assign({fabregas:0, rafa:0, robot:0}, data);
+        } catch { return {fabregas:0, rafa:0, robot:0}; }
+      }
+      return {fabregas:0, rafa:0, robot:0};
+    }
+    // Apakah sudah voting?
+    function hasVoted() {
+      return !!localStorage.getItem("hasVoted_osispil");
+    }
+    // Simpan suara & set sudah voting
+    function vote(key) {
+      if (hasVoted()) return;
+      const votes = getVotes();
+      votes[key]++;
+      localStorage.setItem("votes_osispil", JSON.stringify(votes));
+      localStorage.setItem("hasVoted_osispil", "1");
+    }
+    // Render tombol kandidat
+    function renderButtons() {
+      const container = document.getElementById('vote-buttons');
+      container.innerHTML = "";
+      candidates.forEach(c => {
+        const btn = document.createElement("button");
+        btn.textContent = c.name;
+        btn.disabled = hasVoted();
+        btn.onclick = () => {
+          vote(c.key);
+          renderAll();
+        };
+        container.appendChild(btn);
+      });
+    }
+    // Tampilkan hasil voting
+    function renderResults() {
+      const votes = getVotes();
+      const tbody = document.getElementById('results');
+      tbody.innerHTML = "";
+      candidates.forEach(c => {
+        const tr = document.createElement("tr");
+        const tdName = document.createElement("td");
+        tdName.textContent = c.name;
+        const tdCount = document.createElement("td");
+        tdCount.style.textAlign = "right";
+        tdCount.textContent = votes[c.key];
+        tr.appendChild(tdName);
+        tr.appendChild(tdCount);
+        tbody.appendChild(tr);
+      });
+    }
+    // Tampilkan teks terima kasih jika sudah voting
+    function renderThanks() {
+      document.getElementById("thanks").style.display = hasVoted() ? "" : "none";
+    }
+    function renderAll() {
+      renderButtons();
+      renderResults();
+      renderThanks();
+    }
+    renderAll();
+  </script>
+</body>
+</html>
